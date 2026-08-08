@@ -159,6 +159,15 @@ const seedStoreIfNeeded = async () => {
           stock_quantity: 22,
           image_url: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=600&q=80',
           status: 'active'
+        },
+        {
+          name: 'Eco-Friendly Bamboo Dental Floss',
+          price: 5.99,
+          description: '100% biodegradable bamboo fiber dental floss coated with natural candelilla wax and fresh peppermint oil.\n\n---\n[{"name":"Pack Size","options":["Single Pack","3-Pack"]}]',
+          category: 'Beauty & Personal Care',
+          stock_quantity: 150,
+          image_url: 'https://images.unsplash.com/photo-1607613009820-a29f7bb81c04?auto=format&fit=crop&w=600&q=80',
+          status: 'active'
         }
       ]).select();
       productsList = newProds || [];

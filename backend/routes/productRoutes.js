@@ -6,8 +6,8 @@ const verifyToken = require('../middleware/authMiddleware');
 // Admin only: Add a product
 router.post('/', verifyToken, productController.createProduct);
 
-// Authenticated users: Get products list
-router.get('/', verifyToken, productController.getProducts);
+// Get products list (Public)
+router.get('/', productController.getProducts);
 
 // Admin only: Edit a product
 router.put('/:id', verifyToken, productController.updateProduct);

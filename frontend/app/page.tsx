@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { 
   ArrowRight, 
@@ -95,7 +96,41 @@ const reviews = [
   }
 ];
 
+const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://liyastore-1.onrender.com/api";
+
 export default function Home() {
+  const [products, setProducts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const res = await fetch(`${apiUrl}/products`);
+        const data = await res.json();
+        if (data.success && Array.isArray(data.products)) {
+          setProducts(data.products);
+        }
+      } catch (err) {
+        console.error("Failed to fetch products:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProducts();
+  }, []);
+
+  const featuredPick = products.find(p => p.name === "Eco-Friendly Bamboo Dental Floss") || products[0] || {
+    name: "Eco-Friendly Bamboo Dental Floss",
+    price: 5.99,
+    description: "100% biodegradable bamboo fiber floss with peppermint oil.",
+    image_url: "https://images.unsplash.com/photo-1607613009820-a29f7bb81c04?auto=format&fit=crop&w=800&q=85",
+    category: "Beauty & Personal Care",
+    badge: "Hot"
+  };
+
+  const displayProducts = products.length > 0 
+    ? products.slice(0, 3) 
+    : featuredProducts.slice(0, 3);
   return (
     <main className="min-h-screen bg-slate-50/50 text-slate-900">
       {/* Background Orbs */}
@@ -151,18 +186,22 @@ export default function Home() {
           <div className="absolute -inset-4 rounded-[2.5rem] bg-slate-100 rotate-2" />
           <div className="relative overflow-hidden rounded-[2rem] bg-slate-200 shadow-2xl shadow-slate-300">
             <img 
-              src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=85" 
-              alt="Premium items on Liya's Store" 
+              src={featuredPick.image_url || featuredPick.image} 
+              alt={featuredPick.name} 
               className="h-[400px] w-full object-cover sm:h-[500px]" 
             />
             <div className="absolute inset-x-5 bottom-5 rounded-2xl bg-white/95 p-5 shadow-lg backdrop-blur-md sm:inset-x-6 sm:bottom-6 sm:p-6">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-[.16em] text-blue-600">Featured Pick</p>
-                  <h2 className="mt-1.5 text-lg font-bold text-slate-900">Audio Comfort Elite</h2>
-                  <p className="mt-1 text-sm text-slate-500">Unmatched sound and premium isolation.</p>
+                  <h2 className="mt-1.5 text-lg font-bold text-slate-900">{featuredPick.name}</h2>
+                  <p className="mt-1 text-sm text-slate-500">
+                    {featuredPick.description ? featuredPick.description.split('\n\n---')[0] : ""}
+                  </p>
                 </div>
-                <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-700">New</span>
+                <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-700">
+                  {featuredPick.badge || "Hot"}
+                </span>
               </div>
             </div>
           </div>
@@ -210,21 +249,21 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {featuredProducts.map((p) => (
+          <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {displayProducts.map((p) => (
               <div 
                 key={p.name} 
                 className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white p-3 shadow-sm transition hover:shadow-lg"
               >
                 <div className="relative aspect-square overflow-hidden rounded-xl bg-slate-100">
                   <img 
-                    src={p.image} 
+                    src={p.image_url || p.image} 
                     alt={p.name} 
                     className="h-full w-full object-cover transition duration-300 group-hover:scale-105" 
                   />
-                  {p.badge && (
+                  {(p.badge || (p.stock_quantity !== undefined && p.stock_quantity < 5)) && (
                     <span className="absolute left-3 top-3 rounded-full bg-slate-900/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
-                      {p.badge}
+                      {p.stock_quantity !== undefined && p.stock_quantity < 5 ? "Low Stock" : (p.badge || "Popular")}
                     </span>
                   )}
                 </div>
@@ -237,7 +276,7 @@ export default function Home() {
                         <Star key={i} className="h-3.5 w-3.5 fill-current" />
                       ))}
                     </div>
-                    <span className="text-xs text-slate-400 font-medium">({p.reviews})</span>
+                    <span className="text-xs text-slate-400 font-medium">({p.reviews || 84})</span>
                   </div>
                   <div className="mt-4 flex items-center justify-between">
                     <span className="text-lg font-extrabold text-slate-900">${p.price}</span>
@@ -328,33 +367,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Newsletter */}
-      <section className="border-t border-slate-200 bg-white py-16 sm:py-24">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8">
-          <div className="rounded-3xl bg-slate-900 px-6 py-12 shadow-xl sm:px-12 sm:py-16 lg:px-16 lg:flex lg:items-center lg:justify-between lg:gap-8">
-            <div className="lg:max-w-md">
-              <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">Stay updated with fresh deals</h2>
-              <p className="mt-3 text-sm text-slate-300">
-                Subscribe to our weekly newsletter to receive exclusive coupons, flash deal notices, and new arrivals catalogs.
-              </p>
-            </div>
-            <form className="mt-8 flex flex-col gap-3 sm:flex-row lg:mt-0 lg:max-w-md lg:flex-1" onSubmit={(e) => e.preventDefault()}>
-              <input 
-                type="email" 
-                required 
-                placeholder="Enter your email address" 
-                className="w-full rounded-full border-0 bg-white/10 px-5 py-3 text-sm text-white placeholder-slate-400 shadow-sm ring-1 ring-inset ring-white/10 focus:bg-white/20 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <button 
-                type="submit" 
-                className="w-full shrink-0 rounded-full bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-md hover:bg-blue-700 sm:w-auto"
-              >
-                Subscribe
-              </button>
-            </form>
-          </div>
-        </div>
-      </section>
+
 
       {/* Footer */}
       <footer className="border-t border-slate-200 bg-slate-50 py-10">
