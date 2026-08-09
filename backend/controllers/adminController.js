@@ -319,7 +319,6 @@ const performSystemSeeding = async () => {
 
 const getCategories = async (req, res) => {
   try {
-    await performSystemSeeding();
     const { data: categories, error } = await supabase
       .from('categories')
       .select('*')
@@ -390,7 +389,6 @@ const deleteCategory = async (req, res) => {
 
 const getOrders = async (req, res) => {
   try {
-    await performSystemSeeding();
     // Fetch orders with order items
     const { data: orders, error } = await supabase
       .from('orders')
@@ -454,7 +452,6 @@ const updateOrderStatus = async (req, res) => {
 
 const getReviews = async (req, res) => {
   try {
-    await performSystemSeeding();
     const { data: reviews, error } = await supabase
       .from('reviews')
       .select('*')
@@ -474,7 +471,6 @@ const getReviews = async (req, res) => {
 
 const getReports = async (req, res) => {
   try {
-    await performSystemSeeding();
     const { data: orders, error } = await supabase.from('orders').select('*');
     if (error) throw error;
 

@@ -38,31 +38,31 @@ const categories = [
 
 const featuredProducts = [
   {
-    name: "iPhone 15 Pro Max",
-    price: 1199.99,
-    category: "Phones & Accessories",
+    name: "Hydrocolloid Pimple Patches",
+    price: 9.99,
+    category: "Beauty & Personal Care",
     rating: 5,
     reviews: 142,
     badge: "Hot",
-    image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=400&q=80"
+    image: "/photo_4_2026-08-09_21-34-17.jpg"
   },
   {
-    name: "Wireless Noise-Cancelling Headphones",
-    price: 299.99,
-    category: "Electronics",
+    name: "Silicone Hot Water Bag",
+    price: 14.99,
+    category: "Home & Health",
     rating: 5,
     reviews: 88,
     badge: "Popular",
-    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=400&q=80"
+    image: "/photo_5_2026-08-09_21-34-17.jpg"
   },
   {
-    name: "Classic Leather Jacket",
-    price: 149.50,
-    category: "Fashion",
+    name: "Plush Hot Water Bag",
+    price: 12.50,
+    category: "Home & Health",
     rating: 4.8,
     reviews: 64,
     badge: "Best Seller",
-    image: "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=400&q=80"
+    image: "/photo_6_2026-08-09_21-34-17.jpg"
   },
   {
     name: "Retro Running Sneakers",
@@ -71,7 +71,7 @@ const featuredProducts = [
     rating: 4.7,
     reviews: 52,
     badge: "New",
-    image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=400&q=80"
+    image: "/photo_7_2026-08-09_21-34-17.jpg"
   }
 ];
 
@@ -121,11 +121,10 @@ export default function Home() {
 
   const featuredPick = products.find(p => p.name === "Eco-Friendly Bamboo Dental Floss") || products[0] || {
     name: "Eco-Friendly Bamboo Dental Floss",
-    price: 5.99,
-    description: "100% biodegradable bamboo fiber floss with peppermint oil.",
-    image_url: "https://images.unsplash.com/photo-1607613009820-a29f7bb81c04?auto=format&fit=crop&w=800&q=85",
-    category: "Beauty & Personal Care",
-    badge: "Hot"
+    price: 4.99,
+    description: "Natural, biodegradable dental floss designed for healthy teeth and gums.",
+    image_url: "/photo_8_2026-08-09_21-34-17.jpg",
+    badge: "Eco"
   };
 
   const displayProducts = products.length > 0 

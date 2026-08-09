@@ -43,7 +43,8 @@ import {
   MessageSquare,
   Send,
   ShoppingBag,
-  Edit3
+  Edit3,
+  Menu
 } from "lucide-react";
 import { toast, Toaster } from "sonner";
 
@@ -178,6 +179,9 @@ export default function DashboardPage() {
 
   // Order Details Modal
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  
+  // Mobile responsive menu toggle
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Promo & Product Detail Modal States
   const [promoInput, setPromoInput] = useState("");
@@ -1001,8 +1005,6 @@ export default function DashboardPage() {
     const token = localStorage.getItem("token");
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
-    if (!confirm(`Are you sure you want to permanently delete "${name}"?`)) return;
-
     try {
       const response = await fetch(`${apiUrl}/products/${id}`, {
         method: "DELETE",
@@ -1329,7 +1331,7 @@ export default function DashboardPage() {
       {/* SIDEBAR NAVIGATION (Admin or Customer)                                    */}
       {/* ========================================================================= */}
       {isAdmin ? (
-        <aside className="relative z-20 w-64 border-r border-zinc-900 bg-zinc-950/80 backdrop-blur-xl shrink-0 flex flex-col justify-between p-6">
+        <aside className="hidden md:flex relative z-20 w-64 border-r border-zinc-900 bg-zinc-950/80 backdrop-blur-xl shrink-0 flex flex-col justify-between p-6">
           <div className="space-y-8">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-gradient-to-br from-blue-500 to-indigo-650">
@@ -1394,7 +1396,7 @@ export default function DashboardPage() {
           </div>
         </aside>
       ) : (
-        <aside className="relative z-20 w-64 border-r border-zinc-900 bg-[#0b0c12]/90 backdrop-blur-xl shrink-0 flex flex-col justify-between p-6">
+        <aside className="hidden md:flex relative z-20 w-64 border-r border-zinc-900 bg-[#0b0c12]/90 backdrop-blur-xl shrink-0 flex flex-col justify-between p-6">
           <div className="space-y-8">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-gradient-to-br from-blue-500 to-indigo-650">
@@ -1471,10 +1473,19 @@ export default function DashboardPage() {
       {/* ========================================================================= */}
       {/* MAIN CONTAINER                                                            */}
       {/* ========================================================================= */}
-      <div className="flex-1 min-h-screen flex flex-col relative z-15">
+      <div className="flex-1 min-h-screen flex flex-col relative z-15 overflow-x-hidden">
         
         {/* Header (Admin Dashboard or Client view) */}
-        <header className="relative w-full px-8 h-20 flex justify-between items-center border-b border-zinc-900/80 backdrop-blur-md bg-black/45">
+        <header className="relative w-full px-4 md:px-8 h-20 flex justify-between items-center border-b border-zinc-900/80 backdrop-blur-md bg-black/45 gap-4">
+          <div className="flex items-center gap-3">
+            <button 
+              onClick={() => setMobileMenuOpen(true)}
+              className="md:hidden p-2 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-350 hover:text-white transition-all cursor-pointer"
+              aria-label="Open sidebar menu"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+          </div>
           <div>
             {!isAdmin ? (
               <div className="text-xs font-bold text-zinc-450 flex items-center gap-1">
@@ -1518,7 +1529,7 @@ export default function DashboardPage() {
         {/* ========================================================================= */}
         {/* VIEW CONDITIONAL SWITCH                                                   */}
         {/* ========================================================================= */}
-        <main className="flex-1 p-8 overflow-y-auto">
+        <main className="flex-1 p-4 md:p-8 overflow-y-auto">
           
           {/* USER VIEW */}
           {!isAdmin ? (
@@ -3263,6 +3274,143 @@ export default function DashboardPage() {
                 )}
               </button>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* MOBILE MENU SLIDE-OUT DRAWER                                             */}
+      {/* ========================================================================= */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 md:hidden flex animate-in fade-in duration-200">
+          {/* Overlay backdrop */}
+          <div 
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm" 
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          {/* Drawer Content */}
+          <div className="relative w-64 h-full bg-zinc-950 border-r border-zinc-900 flex flex-col justify-between p-6 animate-in slide-in-from-left duration-250 z-20">
+            <div className="space-y-8">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-gradient-to-br from-blue-500 to-indigo-650">
+                    {isAdmin ? <Shield className="w-4 h-4 text-white" /> : <ShoppingBag className="w-4 h-4 text-white" />}
+                  </div>
+                  <span className="font-extrabold tracking-tight text-md text-white">
+                    {isAdmin ? "Liya's Admin" : "Liya's Store"}
+                  </span>
+                </div>
+                <button 
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-900 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {isAdmin ? (
+                <nav className="space-y-1.5">
+                  {[
+                    { id: "dashboard", label: "📊 Dashboard", icon: LayoutDashboard },
+                    { id: "products", label: "📦 Products", icon: Package },
+                    { id: "categories", label: "🗂️ Categories", icon: FolderTree },
+                    { id: "orders", label: "🛒 Orders", icon: ShoppingCart },
+                    { id: "customers", label: "👥 Customers", icon: Users },
+                    { id: "reviews", label: "⭐ Reviews", icon: Star },
+                    { id: "reports", label: "📈 Reports", icon: BarChart3 }
+                  ].map((tab) => {
+                    const IconComponent = tab.icon;
+                    const isActive = activeTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        onClick={() => {
+                          setActiveTab(tab.id as any);
+                          setMobileMenuOpen(false);
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                        className={`w-full h-10 px-3.5 rounded-xl text-left text-xs font-bold flex items-center gap-3 transition-all cursor-pointer ${
+                          isActive 
+                            ? "bg-blue-600/10 border border-blue-500/30 text-blue-400 shadow-[0_0_15px_rgba(37,99,235,0.05)]" 
+                            : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/40 border border-transparent"
+                        }`}
+                      >
+                        <IconComponent className={`w-4 h-4 ${isActive ? "text-blue-400" : "text-zinc-500"}`} />
+                        <span>{tab.label.split(" ").slice(1).join(" ")}</span>
+                      </button>
+                    );
+                  })}
+                </nav>
+              ) : (
+                <nav className="space-y-1.5">
+                  {[
+                    { id: "shop", label: "🛍️ Shop Catalog", icon: Package },
+                    { id: "orders", label: "📦 My Orders", icon: ShoppingCart }
+                  ].map((tab) => {
+                    const IconComponent = tab.icon;
+                    const isActive = activeUserTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        onClick={() => {
+                          setActiveUserTab(tab.id as any);
+                          setMobileMenuOpen(false);
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                        className={`w-full h-10 px-3.5 rounded-xl text-left text-xs font-bold flex items-center gap-3 transition-all cursor-pointer ${
+                          isActive 
+                            ? "bg-blue-600/10 border border-blue-500/20 text-blue-400 shadow-[0_0_15px_rgba(37,99,235,0.05)]" 
+                            : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/40 border border-transparent"
+                        }`}
+                      >
+                        <IconComponent className={`w-4 h-4 ${isActive ? "text-blue-400" : "text-zinc-500"}`} />
+                        <span>{tab.label.split(" ").slice(1).join(" ")}</span>
+                      </button>
+                    );
+                  })}
+                </nav>
+              )}
+            </div>
+
+            <div className="space-y-4">
+              {!isAdmin && (
+                <button
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setIsCartOpen(true);
+                  }}
+                  className="w-full h-10 px-3.5 rounded-xl border border-zinc-800 bg-zinc-900/30 text-xs font-bold text-zinc-350 hover:text-white flex items-center justify-between transition-all cursor-pointer"
+                >
+                  <div className="flex items-center gap-2">
+                    <ShoppingCart className="w-4 h-4 text-blue-400" />
+                    <span>My Cart</span>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-full bg-blue-600 text-[10px] text-white font-black">
+                    {cart.reduce((sum, item) => sum + item.quantity, 0)}
+                  </span>
+                </button>
+              )}
+
+              <div className="flex items-center gap-2 p-2 rounded-xl bg-zinc-900/30 border border-zinc-900">
+                <div className="w-8 h-8 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center font-bold text-blue-400 text-xs">
+                  {user?.email?.charAt(0).toUpperCase()}
+                </div>
+                <div className="overflow-hidden">
+                  <div className="text-[10px] font-bold text-zinc-300 truncate">{user?.email}</div>
+                  <div className="text-[8px] text-zinc-550 uppercase font-semibold tracking-wider">
+                    {isAdmin ? "Administrator" : "Client Member"}
+                  </div>
+                </div>
+              </div>
+
+              <button
+                onClick={handleLogout}
+                className="w-full h-9 flex items-center justify-center gap-2 rounded-xl border border-zinc-900 bg-zinc-950 text-xs font-bold text-zinc-400 hover:text-white hover:bg-zinc-900 transition-all cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Sign Out</span>
+              </button>
+            </div>
           </div>
         </div>
       )}

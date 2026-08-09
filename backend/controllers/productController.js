@@ -299,6 +299,12 @@ const deleteProduct = async (req, res) => {
 
     const { id } = req.params;
 
+    // 1. Delete associated reviews to prevent foreign key constraint violations
+    await supabase.from('reviews').delete().eq('product_id', id);
+
+    // 2. Delete associated order items to prevent foreign key constraint violations
+    await supabase.from('order_items').delete().eq('product_id', id);
+
     const { data, error } = await supabase
       .from('products')
       .delete()
